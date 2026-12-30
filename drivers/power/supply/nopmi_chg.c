@@ -212,7 +212,12 @@ static int nopmi_batt_get_prop_internal(struct power_supply *psy,
 	case POWER_SUPPLY_PROP_VOLTAGE_MAX:
 		break;
 	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT_MAX:
-
+		if (nopmi_chg->user_fcc_ma)
+			pval->intval = nopmi_chg->user_fcc_ma * 1000;
+		else if (nopmi_chg->fcc_votable)
+			pval->intval = get_effective_result(nopmi_chg->fcc_votable) * 1000;
+		else
+			rc = -ENODATA;
 		break;
 	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT:
 		break;
@@ -335,6 +340,21 @@ static int nopmi_batt_set_prop_internal(struct power_supply *psy,
 	case POWER_SUPPLY_PROP_VOLTAGE_MAX:
 		break;
 	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT_MAX:
+		if (val->intval < 1000000 || val->intval > 10000000) {
+			rc = -EINVAL;
+			break;
+		}
+		if (!nopmi_chg->fcc_votable)
+			nopmi_chg->fcc_votable = find_votable("FCC");
+		if (!nopmi_chg->fcc_votable) {
+			rc = -ENODEV;
+			break;
+		}
+		/* FCC is VOTE_MIN: this can only lower the other limits */
+		rc = vote(nopmi_chg->fcc_votable, "USER_FCC_VOTER", true,
+			  val->intval / 1000);
+		if (rc >= 0)
+			nopmi_chg->user_fcc_ma = val->intval / 1000;
 		break;
 	case POWER_SUPPLY_PROP_BATTERY_CHARGING_ENABLED:
 		rc = set_prop_battery_charging_enabled(nopmi_chg->jeita_ctl.usb_icl_votable, val);
@@ -387,6 +407,7 @@ static int nopmi_batt_prop_is_writeable_internal(struct power_supply *psy,
 	case POWER_SUPPLY_PROP_CAPACITY:
 	case POWER_SUPPLY_PROP_BATTERY_CHARGING_ENABLED:
 	case POWER_SUPPLY_PROP_INPUT_SUSPEND:
+	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT_MAX:
 	case POWER_SUPPLY_PROP_SYSTEM_TEMP_LEVEL:
 	case POWER_SUPPLY_PROP_CHARGE_CONTROL_LIMIT:
 		return 1;
