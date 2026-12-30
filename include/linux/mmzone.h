@@ -304,16 +304,17 @@ struct lruvec;
 struct mem_cgroup;
 struct page_vma_mapped_walk;
 
+/* the two MGLRU types; aged independently by Re-swappiness (firelzrd v1.3) */
+enum {
+	LRU_GEN_ANON = 0,
+	LRU_GEN_FILE
+};
+
 #define LRU_GEN_MASK		((BIT(LRU_GEN_WIDTH) - 1) << LRU_GEN_PGOFF)
 #define LRU_REFS_MASK		((BIT(LRU_REFS_WIDTH) - 1) << LRU_REFS_PGOFF)
 #define LRU_REFS_FLAGS		(BIT(PG_referenced) | BIT(PG_workingset))
 
 #ifdef CONFIG_LRU_GEN
-
-enum {
-	LRU_GEN_ANON,
-	LRU_GEN_FILE,
-};
 
 enum {
 	LRU_GEN_CORE,
@@ -347,11 +348,11 @@ enum {
  */
 struct lru_gen_struct {
 	/* the aging increments the youngest generation number */
-	unsigned long max_seq;
+	unsigned long max_seq[ANON_AND_FILE];
 	/* the eviction increments the oldest generation numbers */
 	unsigned long min_seq[ANON_AND_FILE];
 	/* the birth time of each generation in jiffies */
-	unsigned long timestamps[MAX_NR_GENS];
+	unsigned long timestamps[ANON_AND_FILE][MAX_NR_GENS];
 	/* the multi-gen LRU lists, lazily sorted on eviction */
 	struct list_head lists[MAX_NR_GENS][ANON_AND_FILE][MAX_NR_ZONES];
 	/* the multi-gen LRU sizes, eventually consistent */
@@ -392,11 +393,11 @@ enum {
 
 struct lru_gen_mm_state {
 	/* set to max_seq after each iteration */
-	unsigned long seq;
+	unsigned long seq[ANON_AND_FILE];
 	/* where the current iteration continues after */
-	struct list_head *head;
+	struct list_head *head[ANON_AND_FILE];
 	/* where the last iteration ended before */
-	struct list_head *tail;
+	struct list_head *tail[ANON_AND_FILE];
 	/* Bloom filters flip after each iteration */
 	unsigned long *filters[NR_BLOOM_FILTERS];
 	/* the mm stats for debugging */
@@ -414,6 +415,8 @@ struct lru_gen_mm_walk {
 	struct lruvec *lruvec;
 	/* unstable max_seq from lru_gen_page */
 	unsigned long max_seq;
+	/* which type is being aged: LRU_GEN_ANON or LRU_GEN_FILE */
+	int type;
 	/* the next address within an mm to scan */
 	unsigned long next_addr;
 	/* to batch promoted pages */
