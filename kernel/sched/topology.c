@@ -648,6 +648,57 @@ static void update_top_cache_domain(int cpu)
 
 	sd = lowest_flag_domain(cpu, SD_ASYM_CPUCAPACITY);
 	rcu_assign_pointer(per_cpu(sd_asym_cpucapacity, cpu), sd);
+
+#ifdef CONFIG_SCHED_POC_SELECTOR
+	/*
+	 * Rebuild the per-LLC capacity-class masks.  This runs at the end
+	 * of cpu_attach_domain(), i.e. after build_sched_domains() has
+	 * already run init_sched_groups_capacity(), so every CPU's
+	 * cpu_capacity_orig is final by the time we read it.  It is
+	 * re-run on every domain re-attach (boot, hotplug), which is the
+	 * same cadence as the rest of POC's per-LLC tables.
+	 */
+	{
+		struct sched_domain_shared *cap_share =
+			rcu_dereference_raw(per_cpu(sd_llc_shared, cpu));
+
+		if (cap_share && cap_share->poc_fast_eligible) {
+			int a;
+			int b;
+
+			for_each_cpu(a, sched_domain_span(
+					rcu_dereference_raw(per_cpu(sd_llc, cpu)))) {
+				int bit_a = a - cap_share->poc_cpu_base;
+				unsigned long cap_a;
+				u64 same = 0;
+
+				if (bit_a < 0 || bit_a >= 64)
+					continue;
+
+				cap_a = capacity_orig_of(a);
+
+				for_each_cpu(b, sched_domain_span(
+					rcu_dereference_raw(per_cpu(sd_llc, cpu)))) {
+					int bit_b = b - cap_share->poc_cpu_base;
+
+					if (bit_b < 0 || bit_b >= 64)
+						continue;
+					if (capacity_orig_of(b) == cap_a)
+						same |= 1ULL << bit_b;
+				}
+
+				/*
+				 * A class mask of zero would make POC report
+				 * "no idle CPU" and fall back to CFS forever,
+				 * so fall back to the whole LLC rather than
+				 * trusting a half-built capacity table.
+				 */
+				cap_share->poc_capacity_mask[bit_a] =
+					same ? same : cap_share->poc_llc_members;
+			}
+		}
+	}
+#endif
 }
 
 /*
@@ -1421,6 +1472,211 @@ sd_init(struct sched_domain_topology_level *tl,
 
 	if (sd->flags & SD_SHARE_PKG_RESOURCES)
 		atomic_set(&sd->shared->nr_busy_cpus, sd_weight);
+
+#ifdef CONFIG_SCHED_POC_SELECTOR
+	if (sd->flags & SD_SHARE_PKG_RESOURCES)
+	{
+	/*
+	 * POC Selector per-LLC bookkeeping.
+	 *
+	 * Ported from kernel/sched/topology.c (which does not exist
+	 * in 4.9) into sd_init(), which is where sd->shared is set
+	 * up here.  sd_span() (a 5.x macro) is replaced by
+	 * sched_domain_span(sd); the CONFIG_SCHED_CLUSTER block is
+	 * dropped (no such config on 4.9) while poc_cluster_mask[]
+	 * and poc_cluster_valid are still zero-initialised.
+	 *
+	 * 4.9 has no cpumask_last(), so the span's highest CPU is
+	 * found by walking it.  All declarations are hoisted to the
+	 * top of the block: this tree builds with
+	 * -Wdeclaration-after-statement (ISO C90).
+	 */
+	int range = 0;
+	int last_cpu = sd_id;
+	int cpu_iter;
+	int bit;
+	u64 members = 0;
+#ifdef CONFIG_SCHED_SMT
+	int sibling;
+	int sib_bit;
+	int ways;
+	int lo;
+	int hi;
+	int stride;
+	u64 mask = 0;
+	bool all_2way = true;
+	bool all_consecutive = true;
+	int uniform_stride = -1;
+	u64 primary_mask = 0;
+#endif
+
+	for_each_cpu(cpu_iter, sched_domain_span(sd)) {
+		if (cpu_iter > last_cpu)
+			last_cpu = cpu_iter;
+	}
+	range = last_cpu - sd_id + 1;
+
+	sd->shared->poc_cpu_base = sd_id;
+	sd->shared->poc_affinity_shift = sd_id & 63;
+
+	/*
+	 * nr_idle_scan is never decremented on this backport: 4.9's
+	 * select_idle_cpu() has no SIS_UTIL accounting.  Seed it
+	 * with a non-zero value so POC's SIS_UTIL overload gate does
+	 * not fire spuriously when sched_poc_greedy_search is off.
+	 */
+	sd->shared->nr_idle_scan = 1;
+
+	if (range <= 64) {
+		sd->shared->poc_fast_eligible = true;
+		/*
+		 * Disable aligned optimization if this LLC's base CPU
+		 * is not 64-aligned (e.g., Threadripper CCDs).
+		 */
+		if (sd_id & 63)
+			static_branch_disable_cpuslocked(&sched_poc_aligned);
+		/*
+		 * Disable packed priority search if this LLC
+		 * has more than 32 CPUs.
+		 */
+		if (range > 32)
+			static_branch_disable_cpuslocked(&sched_poc_packed);
+	} else {
+		sd->shared->poc_fast_eligible = false;
+		static_branch_disable_cpuslocked(&sched_poc_packed);
+	}
+	memset(sd->shared->poc_idle_cpus, 0,
+	       sizeof(sd->shared->poc_idle_cpus));
+	atomic64_set(&sd->shared->poc_idle_cpus_mask, 0);
+#ifdef CONFIG_SCHED_SMT
+	memset(sd->shared->poc_idle_cores, 0,
+	       sizeof(sd->shared->poc_idle_cores));
+	atomic64_set(&sd->shared->poc_idle_cores_mask, 0);
+#endif
+
+	/* Build LLC member bitmask for reader-side aggregation */
+	for_each_cpu(cpu_iter, sched_domain_span(sd)) {
+		bit = cpu_iter - sd_id;
+
+		if ((unsigned int)bit < 64)
+			members |= 1ULL << bit;
+	}
+	sd->shared->poc_llc_members = members;
+
+#ifdef CONFIG_SCHED_SMT
+	/*
+	 * Pre-compute SMT sibling masks for Level 4.
+	 * Each entry contains a bitmask of SMT siblings (including self)
+	 * for O(1) lookup via CTZ during wakeup.
+	 */
+	memset(sd->shared->poc_smt_mask, 0,
+	       sizeof(sd->shared->poc_smt_mask));
+	if (sd->shared->poc_fast_eligible) {
+		for_each_cpu(cpu_iter, sched_domain_span(sd)) {
+			bit = cpu_iter - sd_id;
+			mask = 0;
+
+			for_each_cpu(sibling,
+				     cpu_smt_mask(cpu_iter)) {
+				sib_bit = sibling - sd_id;
+				if (sib_bit >= 0 && sib_bit < 64)
+					mask |= 1ULL << sib_bit;
+			}
+			if (bit >= 0 && bit < 64)
+				sd->shared->poc_smt_mask[bit] = mask;
+		}
+	}
+
+	/*
+	 * Detect SMT topology and classify for poc_idle_core_mask():
+	 *
+	 *   Tier 1 (consecutive): uniform 2-way SMT, siblings at
+	 *     consecutive bit positions (e.g., 0,1 / 2,3).
+	 *     Uses compile-time constants: shift=1, mask=0x5555...
+	 *
+	 *   Tier 2 (uniform stride-N): uniform 2-way SMT with
+	 *     constant stride between siblings (e.g., Intel Xeon
+	 *     stride-8: CPU 0,8 / 1,9 / ...).  Uses precomputed
+	 *     poc_smt_shift and poc_primary_mask for read-time
+	 *     derivation without write-path overhead.
+	 *
+	 *   Tier 3 (exotic): >2-way SMT, non-uniform topology,
+	 *     or mixed SMT ways.  Falls back to write-time
+	 *     maintenance of poc_idle_cores_mask atomic64_t.
+	 *
+	 * On pure non-SMT systems, the key values are irrelevant
+	 * because sched_smt_active() gates all SMT paths.
+	 */
+	sd->shared->poc_smt_shift = 1;
+	sd->shared->poc_primary_mask = 0;
+
+	if (sd->shared->poc_fast_eligible) {
+		for_each_cpu(cpu_iter, sched_domain_span(sd)) {
+			bit = cpu_iter - sd_id;
+
+			if (bit < 0 || bit >= 64)
+				continue;
+
+			mask = sd->shared->poc_smt_mask[bit];
+			ways = hweight64(mask);
+
+			if (ways != 2) {
+				all_2way = false;
+				all_consecutive = false;
+				break;
+			}
+
+			lo = __ffs(mask);
+			hi = __fls(mask);
+			stride = hi - lo;
+
+			/* Track primary (lowest-numbered sibling) */
+			primary_mask |= 1ULL << lo;
+
+			/* Check consecutive: 0b11 at even position */
+			if ((lo & 1) || mask != (3ULL << lo))
+				all_consecutive = false;
+
+			/* Check uniform stride */
+			if (uniform_stride < 0)
+				uniform_stride = stride;
+			else if (stride != uniform_stride)
+				all_2way = false;
+		}
+
+		if (!all_consecutive)
+			static_branch_disable_cpuslocked(
+				&sched_poc_smt_consecutive);
+
+		if (all_2way && uniform_stride > 0) {
+			sd->shared->poc_smt_shift =
+				(u8)uniform_stride;
+			sd->shared->poc_primary_mask = primary_mask;
+		} else {
+			static_branch_disable_cpuslocked(
+				&sched_poc_smt_consecutive);
+			static_branch_disable_cpuslocked(
+				&sched_poc_smt_uniform);
+		}
+	}
+#endif /* CONFIG_SCHED_SMT */
+
+	memset(sd->shared->poc_cluster_mask, 0,
+	       sizeof(sd->shared->poc_cluster_mask));
+
+	sd->shared->poc_cluster_valid = false;
+
+	/*
+	 * NOTE: upstream's cluster (L2-sharing) detection block,
+	 * guarded by CONFIG_SCHED_CLUSTER / cpu_clustergroup_mask(),
+	 * is intentionally dropped: 4.9 has neither the config nor
+	 * the helper.  poc_cluster_mask[] stays all-zero and
+	 * poc_cluster_valid stays false, so sched_cluster_active()
+	 * (always false here) and poc_cluster_valid keep the POC
+	 * Level 2/5 cluster search disabled at run time.
+	 */
+	} /* POC Selector per-LLC bookkeeping */
+#endif /* CONFIG_SCHED_POC_SELECTOR */
 
 	sd->private = sdd;
 
