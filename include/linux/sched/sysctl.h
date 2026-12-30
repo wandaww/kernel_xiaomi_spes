@@ -32,6 +32,24 @@ extern unsigned int sysctl_sched_cstate_aware;
 extern unsigned int sysctl_sched_wakeup_granularity;
 extern unsigned int sysctl_sched_child_runs_first;
 extern unsigned int sysctl_sched_force_lb_enable;
+#ifdef CONFIG_SCHED_BORE
+extern unsigned int sysctl_sched_bore;
+extern unsigned int sysctl_sched_burst_penalty_offset;
+extern unsigned int sysctl_sched_burst_penalty_scale;
+extern unsigned int sysctl_sched_burst_smoothness;
+extern unsigned int sysctl_sched_burst_inherit_type;
+extern int bore_maxval_6_bits;
+extern int bore_maxval_8_bits;
+extern int bore_maxval_16_bits;
+
+extern int sched_bore_update_handler(struct ctl_table *table, int write,
+				     void __user *buffer, size_t *lenp,
+				     loff_t *ppos);
+extern int sched_burst_inherit_type_update_handler(struct ctl_table *table,
+						   int write,
+						   void __user *buffer,
+						   size_t *lenp, loff_t *ppos);
+#endif /* CONFIG_SCHED_BORE */
 #ifdef CONFIG_SCHED_WALT
 extern unsigned int sysctl_sched_capacity_margin_up[MAX_MARGIN_LEVELS];
 extern unsigned int sysctl_sched_capacity_margin_down[MAX_MARGIN_LEVELS];

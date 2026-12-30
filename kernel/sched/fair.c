@@ -21,6 +21,7 @@
  *  Copyright (C) 2007 Red Hat, Inc., Peter Zijlstra
  */
 #include "sched.h"
+#include <linux/sched/bore.h>
 
 #include <trace/events/sched.h>
 
@@ -898,6 +899,13 @@ static void update_curr(struct cfs_rq *cfs_rq)
 	curr->sum_exec_runtime += delta_exec;
 	schedstat_add(cfs_rq->exec_clock, delta_exec);
 
+#ifdef CONFIG_SCHED_BORE
+	if (entity_is_task(curr)) {
+		bore_update(task_of(curr), delta_exec);
+		curr->vruntime += bore_vruntime_delta(task_of(curr),
+					calc_delta_fair(delta_exec, curr));
+	} else
+#endif
 	curr->vruntime += calc_delta_fair(delta_exec, curr);
 	update_min_vruntime(cfs_rq);
 
@@ -1059,6 +1067,10 @@ update_stats_enqueue(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
 static inline void
 update_stats_dequeue(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
 {
+#ifdef CONFIG_SCHED_BORE
+	if ((flags & DEQUEUE_SLEEP) && entity_is_task(se))
+		bore_sleep(task_of(se));
+#endif
 
 	if (!schedstat_enabled())
 		return;
