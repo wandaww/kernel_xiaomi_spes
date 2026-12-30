@@ -1,0 +1,171 @@
+  HOSTCC  scripts/basic/fixdep
+  GEN     ./Makefile
+  HOSTCC  scripts/kconfig/conf.o
+  HOSTCC  scripts/kconfig/zconf.tab.o
+  HOSTLD  scripts/kconfig/conf
+scripts/kconfig/conf  --syncconfig Kconfig
+  GEN     ./Makefile
+-- KDIR: 
+-- MDIR: /home/games/spes/murali-based/KernelSU/kernel
+-- KernelSU Manager package name: me.weishu.kernelsu
+-- KernelSU Manager signature size: 0x033b
+-- KernelSU Manager signature hash: c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6
+-- KernelSU/compat: iterate_dir found!
+-- KernelSU/compat: f_op->read_iter found!
+Target not found
+  Using .. as source for kernel
+  CALL    ../scripts/checksyscalls.sh
+  CHK     include/generated/compile.h
+  CC      kernel/sys.o
+  CC      mm/memory.o
+  CC      fs/super.o
+  CC      fs/stat.o
+  CC      fs/namei.o
+  CC      security/selinux/avc.o
+  AR      mm/built-in.a
+  CHK     kernel/kheaders_data.tar.xz
+  GEN     kernel/kheaders_data.tar.xz
+  AR      security/selinux/built-in.a
+  AR      security/built-in.a
+  CC      fs/readdir.o
+  CC      block/ioprio.o
+  CC      fs/namespace.o
+  AR      block/built-in.a
+  CC      fs/statfs.o
+  CC      fs/proc_namespace.o
+-- KDIR: 
+-- MDIR: /home/games/spes/murali-based/KernelSU/kernel
+-- KernelSU Manager package name: me.weishu.kernelsu
+-- KernelSU Manager signature size: 0x033b
+-- KernelSU Manager signature hash: c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6
+-- KernelSU/compat: iterate_dir found!
+-- KernelSU/compat: f_op->read_iter found!
+  CC      fs/notify/fdinfo.o
+  AR      fs/notify/built-in.a
+  CC      fs/proc/task_mmu.o
+Target not found
+  CC      fs/proc/base.o
+  CC      fs/proc/fd.o
+  CC      fs/proc/cmdline.o
+  AR      fs/proc/built-in.a
+  CC      drivers/kernelsu/ksu.o
+  CC      fs/susfs.o
+  CC      fs/susfs_ksu_glue.o
+  AR      fs/built-in.a
+  AR      drivers/kernelsu/built-in.a
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-1gb.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-2gb.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-usbc-1gb-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-usbc-2gb-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-2gb.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-rumi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-2gb.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/spes-khaje-idp-nopmi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/spes-sm5602-khaje-idp-nopmi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/spesn-khaje-idp-nopmi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-1gb-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-2gb-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-nopmi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-usbc-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-idp-2gb-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-idp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-idp-usbc-2gb-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-idp-usbc-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-idp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-idp-2gb-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-idp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-idp-usbc-2gb-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-idp-usbc-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje-atp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje-idp-nopmi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje-idp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje-idp-pm8010-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje-idp-usbc-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje-idps-display-90hz-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje-qrd-hvdcp3p5-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje-qrd-nopmi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje-qrd-nowcd9375-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje-qrd-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-atp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-idp-nopmi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-idp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-idp-pm8010-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-idp-usbc-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-idps-display-90hz-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-qrd-hvdcp3p5-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-qrd-nopmi-overlay.dtbo
+  CC      kernel/kheaders.o
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-qrd-nowcd9375-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-qrd-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep-atp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep-idp-nopmi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep-idp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep-idp-pm8010-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep-idp-usbc-overlay.dtbo
+  AR      kernel/built-in.a
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep-idps-display-90hz-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep-qrd-hvdcp3p5-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep-qrd-nopmi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep-qrd-nowcd9375-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep-qrd-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-atp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-idp-nopmi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-idp-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-idp-pm8010-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-idp-usbc-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-idps-display-90hz-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-qrd-hvdcp3p5-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-qrd-nopmi-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-qrd-nowcd9375-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-qrd-overlay.dtbo
+  DTBOIMG arch/arm64/boot/dtbo.img
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajep.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal.dtb
+  AR      drivers/built-in.a
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-2gb.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeg.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-1gb.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-2gb.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/khaje.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/khajeq.dtb
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-2gb.dtb
+  GEN     .version
+  CHK     include/generated/compile.h
+  CAT     arch/arm64/boot/dtb.img
+  UPD     include/generated/compile.h
+  CC      init/version.o
+  AR      init/built-in.a
+  AR      built-in.a
+  LTO     vmlinux.o
+  MODPOST vmlinux.o
+  KSYM    .tmp_kallsyms1.o
+  KSYM    .tmp_kallsyms2.o
+  LD      vmlinux
+  SORTEX  vmlinux
+  SYSMAP  System.map
+  OBJCOPY arch/arm64/boot/Image
+  Building modules, stage 2.
+  LD [M]  drivers/video/backlight/lcd.lto.o
+  LD [M]  net/ipv4/tcp_bic.lto.o
+  LD [M]  net/ipv4/tcp_htcp.lto.o
+  LD [M]  techpack/data/drivers/rmnet/perf/rmnet_perf.lto.o
+  LD [M]  techpack/data/drivers/rmnet/shs/rmnet_shs.lto.o
+  GZIP    arch/arm64/boot/Image.gz
+  MODPOST 5 modules
+  LD [M]  drivers/video/backlight/lcd.ko
+  LD [M]  net/ipv4/tcp_bic.ko
+  LD [M]  net/ipv4/tcp_htcp.ko
+  LD [M]  techpack/data/drivers/rmnet/perf/rmnet_perf.ko
+  LD [M]  techpack/data/drivers/rmnet/shs/rmnet_shs.ko
