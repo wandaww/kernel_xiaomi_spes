@@ -72,6 +72,7 @@ struct nopmi_chg {
 	int batt_health;
 	int input_suspend;
 	int user_fcc_ma;
+	int user_stop;
 	int mtbf_cur;
 	/*jeita config*/
 	struct nopmi_chg_jeita_st jeita_ctl;

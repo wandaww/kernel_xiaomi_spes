@@ -272,10 +272,15 @@ static int nopmi_batt_get_prop_internal(struct power_supply *psy,
 	//	break;
 	case POWER_SUPPLY_PROP_BATTERY_CHARGING_ENABLED:
 		rc = get_prop_battery_charging_enabled(nopmi_chg->jeita_ctl.usb_icl_votable, pval);
+		if (nopmi_chg->user_stop)
+			pval->intval = 0;
 		break;
 	case POWER_SUPPLY_PROP_INPUT_SUSPEND:
 		//rc = nopmi_get_prop_input_suspend(nopmi_chg->usb_icl_votable, pval);
 		pval->intval = nopmi_chg->input_suspend;
+		/* the PD policy manager (a kworker) must leave the charge pump off */
+		if ((current->flags & PF_KTHREAD) && nopmi_chg->user_stop)
+			pval->intval = 1;
 		break;
 	default:
 		pr_debug("batt power supply prop %d not supported\n", psp);
@@ -357,7 +362,26 @@ static int nopmi_batt_set_prop_internal(struct power_supply *psy,
 			nopmi_chg->user_fcc_ma = val->intval / 1000;
 		break;
 	case POWER_SUPPLY_PROP_BATTERY_CHARGING_ENABLED:
-		rc = set_prop_battery_charging_enabled(nopmi_chg->jeita_ctl.usb_icl_votable, val);
+		if (current->flags & PF_KTHREAD) {
+			rc = set_prop_battery_charging_enabled(nopmi_chg->jeita_ctl.usb_icl_votable, val);
+			break;
+		}
+		/*
+		 * Userspace stop request: use its own voters so the PD policy
+		 * manager cannot undo it when it re-enables the main charger.
+		 */
+		if (!nopmi_chg->fcc_votable)
+			nopmi_chg->fcc_votable = find_votable("FCC");
+		if (!nopmi_chg->fcc_votable) {
+			rc = -ENODEV;
+			break;
+		}
+		nopmi_chg->user_stop = !val->intval;
+		vote(nopmi_chg->fcc_votable, "USER_STOP_VOTER",
+		     nopmi_chg->user_stop, 0);
+		vote(nopmi_chg->jeita_ctl.usb_icl_votable, "USER_STOP_VOTER",
+		     nopmi_chg->user_stop, MAIN_ICL_MIN);
+		rc = 0;
 		break;
 	case POWER_SUPPLY_PROP_INPUT_SUSPEND:
 		pr_err("%s: Set input suspend prop, value:%d\n",__func__,val->intval);
