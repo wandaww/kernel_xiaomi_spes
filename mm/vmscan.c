@@ -306,10 +306,7 @@ static void prepare_workingset_protection(pg_data_t *pgdat,
 	if (sysctl_anon_min_ratio) {
 		unsigned long reclaimable_anon;
 
-		reclaimable_anon =
-			node_page_state(pgdat, NR_ACTIVE_ANON) +
-			node_page_state(pgdat, NR_INACTIVE_ANON) +
-			node_page_state(pgdat, NR_ISOLATED_ANON);
+		reclaimable_anon = node_page_state(pgdat, NR_ANON_MAPPED);
 
 		sc->anon_below_min = reclaimable_anon < sysctl_anon_min_ratio_kb;
 	} else
@@ -322,10 +319,11 @@ static void prepare_workingset_protection(pg_data_t *pgdat,
 	if (sysctl_clean_low_ratio || sysctl_clean_min_ratio) {
 		unsigned long reclaimable_file, dirty, clean;
 
-		reclaimable_file =
-			node_page_state(pgdat, NR_ACTIVE_FILE) +
-			node_page_state(pgdat, NR_INACTIVE_FILE) +
-			node_page_state(pgdat, NR_ISOLATED_FILE);
+		long file = node_page_state(pgdat, NR_FILE_PAGES) -
+			    node_page_state(pgdat, NR_SHMEM) -
+			    total_swapcache_pages();
+
+		reclaimable_file = max(file, 0L);
 		dirty = node_page_state(pgdat, NR_FILE_DIRTY);
 		/*
 		 * node_page_state() sum can go out of sync since
@@ -4104,9 +4102,9 @@ restart:
 
 	for (zone = 0; zone < MAX_NR_ZONES; zone++) {
 		enum lru_list lru = type * LRU_INACTIVE_FILE;
-		long prev_pages = max(READ_ONCE(lrugen->nr_pages[prev][type][zone]), 0L);
-		long next_pages = max(READ_ONCE(lrugen->nr_pages[next][type][zone]), 0L);
-		long delta = prev_pages - next_pages;
+		/* must stay signed and unclamped, or the LRU sizes drift for good */
+		long delta = lrugen->nr_pages[prev][type][zone] -
+			     lrugen->nr_pages[next][type][zone];
 
 		if (!delta)
 			continue;

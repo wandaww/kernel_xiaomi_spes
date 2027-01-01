@@ -1,8 +1,10 @@
+  HOSTCC  scripts/basic/fixdep
   GEN     ./Makefile
-  Using .. as source for kernel
-  CALL    ../scripts/checksyscalls.sh
-  CHK     include/generated/compile.h
-  CHK     kernel/kheaders_data.tar.xz
+  HOSTCC  scripts/kconfig/conf.o
+  HOSTCC  scripts/kconfig/zconf.tab.o
+  HOSTLD  scripts/kconfig/conf
+scripts/kconfig/conf  --syncconfig Kconfig
+  GEN     ./Makefile
 -- KDIR: 
 -- MDIR: /home/games/spes/murali-based/KernelSU/kernel
 -- KernelSU Manager package name: me.weishu.kernelsu
@@ -10,17 +12,38 @@
 -- KernelSU Manager signature hash: c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6
 -- KernelSU/compat: iterate_dir found!
 -- KernelSU/compat: f_op->read_iter found!
+  Using .. as source for kernel
 Target not found
+  CALL    ../scripts/checksyscalls.sh
+  CHK     include/generated/compile.h
+  CC      kernel/sysctl.o
+  CC      mm/vmscan.o
+  CC      mm/util.o
+  CHK     kernel/kheaders_data.tar.xz
+  AR      mm/built-in.a
+  GEN     kernel/kheaders_data.tar.xz
+Target not found
+-- KDIR: 
+-- MDIR: /home/games/spes/murali-based/KernelSU/kernel
+-- KernelSU Manager package name: me.weishu.kernelsu
+-- KernelSU Manager signature size: 0x033b
+-- KernelSU Manager signature hash: c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6
+-- KernelSU/compat: iterate_dir found!
+-- KernelSU/compat: f_op->read_iter found!
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-1gb.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-2gb.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-usbc-1gb-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-usbc-2gb-overlay.dtbo
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-usbc-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-2gb.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-rumi-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/bengalp.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-2gb.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot.dtb
+  CC      drivers/kernelsu/ksu.o
+  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-idp-usbc-2gb-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khaje.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeg.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/khajep.dtb
@@ -32,16 +55,14 @@ Target not found
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-2gb-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-nopmi-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-overlay.dtbo
-  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-usbc-2gb-overlay.dtbo
-  DTC     arch/arm64/boot/dts/vendor/qcom/bengal-idp-usbc-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-idp-2gb-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-idp-overlay.dtbo
+  AR      drivers/kernelsu/built-in.a
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-idp-usbc-2gb-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-idp-usbc-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-idp-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-idp-2gb-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-idp-overlay.dtbo
-  DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-idp-usbc-2gb-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-idp-usbc-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khaje-atp-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khaje-idp-nopmi-overlay.dtbo
@@ -52,7 +73,6 @@ Target not found
   DTC     arch/arm64/boot/dts/vendor/qcom/khaje-qrd-hvdcp3p5-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khaje-qrd-nopmi-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khaje-qrd-nowcd9375-overlay.dtbo
-  CC      drivers/power/supply/nopmi_chg.o
   DTC     arch/arm64/boot/dts/vendor/qcom/khaje-qrd-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-atp-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-idp-nopmi-overlay.dtbo
@@ -62,7 +82,6 @@ Target not found
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-idps-display-90hz-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-qrd-hvdcp3p5-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-qrd-nopmi-overlay.dtbo
-  CC      drivers/kernelsu/ksu.o
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-qrd-nowcd9375-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeg-qrd-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khajep-atp-overlay.dtbo
@@ -75,8 +94,6 @@ Target not found
   DTC     arch/arm64/boot/dts/vendor/qcom/khajep-qrd-nopmi-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khajep-qrd-nowcd9375-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khajep-qrd-overlay.dtbo
-  AR      drivers/power/supply/built-in.a
-  AR      drivers/power/built-in.a
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-atp-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-idp-nopmi-overlay.dtbo
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeq-idp-overlay.dtbo
@@ -92,7 +109,6 @@ Target not found
   DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-iot-2gb.dtb
-  AR      drivers/kernelsu/built-in.a
   DTC     arch/arm64/boot/dts/vendor/qcom/khajeg.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-1gb.dtb
   DTC     arch/arm64/boot/dts/vendor/qcom/bengalp-iot-2gb.dtb
@@ -103,6 +119,8 @@ Target not found
   DTC     arch/arm64/boot/dts/vendor/qcom/bengal-2gb.dtb
   CAT     arch/arm64/boot/dtb.img
   AR      drivers/built-in.a
+  CC      kernel/kheaders.o
+  AR      kernel/built-in.a
   GEN     .version
   CHK     include/generated/compile.h
   UPD     include/generated/compile.h
