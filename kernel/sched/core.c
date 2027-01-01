@@ -7753,7 +7753,12 @@ static void sched_change_group(struct task_struct *tsk, int type)
 	 */
 	tg = container_of(task_css_check(tsk, cpu_cgrp_id, true),
 			  struct task_group, css);
-	tg = autogroup_task_group(tsk, tg);
+#ifdef CONFIG_FAIR_GROUP_SCHED
+	if (tg != &root_task_group && !READ_ONCE(tg->shares_enabled))
+		tg = &root_task_group;	/* not autogrouped either */
+	else
+#endif
+		tg = autogroup_task_group(tsk, tg);
 	tsk->sched_task_group = tg;
 
 #ifdef CONFIG_FAIR_GROUP_SCHED
@@ -8119,9 +8124,25 @@ static u64 cpu_uclamp_ls_read_u64(struct cgroup_subsys_state *css,
 static int cpu_shares_write_u64(struct cgroup_subsys_state *css,
 				struct cftype *cftype, u64 shareval)
 {
+	struct task_group *tg = css_tg(css);
+	struct css_task_iter it;
+	struct task_struct *task;
+	int ret;
+
 	if (shareval > scale_load_down(ULONG_MAX))
 		shareval = MAX_SHARES;
-	return sched_group_set_shares(css_tg(css), scale_load(shareval));
+	ret = sched_group_set_shares(tg, scale_load(shareval));
+	if (ret || READ_ONCE(tg->shares_enabled))
+		return ret;
+
+	/* first write: turn the group on and move its tasks into it */
+	WRITE_ONCE(tg->shares_enabled, true);
+	css_task_iter_start(css, 0, &it);
+	while ((task = css_task_iter_next(&it)))
+		sched_move_task(task);
+	css_task_iter_end(&it);
+
+	return 0;
 }
 
 static u64 cpu_shares_read_u64(struct cgroup_subsys_state *css,

@@ -5405,6 +5405,10 @@ static ssize_t min_ttl_ms_store(struct kobject *kobj, struct kobj_attribute *att
 	if (kstrtouint(buf, 0, &msecs))
 		return -EINVAL;
 
+	/* ROM init scripts override the default late in boot; ignore them */
+	if (!strcmp(current->comm, "init"))
+		return len;
+
 	WRITE_ONCE(lru_gen_min_ttl, msecs_to_jiffies(msecs));
 
 	return len;

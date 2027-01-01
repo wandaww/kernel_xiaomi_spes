@@ -429,6 +429,8 @@ struct task_group {
 	/* runqueue "owned" by this group on each CPU */
 	struct cfs_rq		**cfs_rq;
 	unsigned long		shares;
+	/* tasks stay in the root group until userspace writes cpu.shares */
+	bool			shares_enabled;
 
 #ifdef	CONFIG_SMP
 	/*
